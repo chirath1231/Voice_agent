@@ -1,0 +1,148 @@
+/* ---------- layout ---------- */
+.app {
+  position: relative; max-width: 560px; margin: 0 auto; padding: 40px 16px 64px;
+  display: grid; gap: 18px; justify-items: center; text-align: center;
+}
+header h1 {
+  margin: 0; font-size: 2.2rem; letter-spacing: -0.02em;
+  background: linear-gradient(90deg, var(--cyan), var(--violet), var(--cyan));
+  background-size: 200% auto; -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: shimmer 6s linear infinite;
+}
+header p { margin: 4px 0 0; }
+.muted { color: var(--muted); margin: 0; }
+.center { margin: auto; }
+.error { color: var(--danger); margin: 0; overflow-wrap: anywhere; animation: fade-up .3s ease; }
+
+/* ---------- background aurora ---------- */
+.aurora { position: fixed; inset: 0; z-index: -1; overflow: hidden; filter: blur(80px); opacity: .45; transition: opacity 1s; }
+.app.live .aurora { opacity: .75; }
+.aurora span { position: absolute; width: 45vmax; height: 45vmax; border-radius: 50%; animation: drift 22s ease-in-out infinite alternate; }
+.aurora span:nth-child(1) { background: var(--violet); top: -15vmax; left: -10vmax; }
+.aurora span:nth-child(2) { background: var(--blue); bottom: -20vmax; right: -10vmax; animation-duration: 28s; }
+.aurora span:nth-child(3) { background: var(--cyan); top: 30%; left: 40%; width: 25vmax; height: 25vmax; opacity: .5; animation-duration: 18s; }
+
+/* ---------- orb ---------- */
+.orb-wrap { --size: 190px; --c1: var(--violet); --c2: var(--blue); --c3: var(--cyan);
+  position: relative; width: var(--size); height: var(--size); margin: 24px 0 28px;
+  display: grid; place-items: center; }
+.orb-wrap.mode-user { --c1: #10b981; --c2: var(--cyan); --c3: #a3e635; }
+.orb-wrap.mode-bot  { --c1: #c084fc; --c2: var(--violet); --c3: #f472b6; }
+
+.orb {
+  --level: 0;
+  position: relative; width: 100%; height: 100%; border-radius: 50%; border: 0; padding: 0;
+  cursor: pointer; overflow: hidden; background: #111427; isolation: isolate;
+  box-shadow: 0 0 calc(40px + var(--level) * 90px) color-mix(in srgb, var(--c1) 60%, transparent),
+              inset 0 0 40px rgba(255, 255, 255, .08);
+  transform: scale(calc(1 + var(--level) * .18));
+  transition: transform .08s linear, box-shadow .2s;
+  animation: breathe 4s ease-in-out infinite;
+}
+.orb:hover { filter: brightness(1.15); }
+.orb:focus-visible { outline: 2px solid var(--cyan); outline-offset: 6px; }
+.mode-user .orb, .mode-bot .orb { animation: none; }
+
+.blob { position: absolute; width: 75%; height: 75%; border-radius: 45% 55% 60% 40%; mix-blend-mode: screen;
+  filter: blur(14px); opacity: .9; transition: background 0.8s; }
+.b1 { background: var(--c1); top: -8%; left: -8%; animation: spin 9s linear infinite; }
+.b2 { background: var(--c2); bottom: -10%; right: -8%; animation: spin 12s linear infinite reverse; }
+.b3 { background: var(--c3); top: 25%; left: 20%; width: 55%; height: 55%; animation: wobble 7s ease-in-out infinite; }
+.mode-bot .blob, .mode-user .blob { animation-duration: 3s; }
+.core { position: absolute; inset: 30%; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, rgba(255,255,255,.85), rgba(255,255,255,0) 70%);
+  opacity: calc(.35 + var(--level) * .6); }
+
+/* idle: a play glyph hint */
+.mode-idle .core::after { content: ''; position: absolute; left: 42%; top: 34%;
+  border-left: 22px solid rgba(255,255,255,.9); border-top: 14px solid transparent; border-bottom: 14px solid transparent; }
+
+/* ripple rings */
+.ring { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--c1); opacity: 0; pointer-events: none; }
+.mode-bot .ring, .mode-user .ring { animation: ripple 2.4s ease-out infinite; }
+.mode-listening .ring { animation: ripple 4s ease-out infinite; border-color: var(--c3); }
+.r2 { animation-delay: .8s !important; }
+.r3 { animation-delay: 1.6s !important; }
+
+/* connecting: spinning arc */
+.mode-connecting .r1 { opacity: 1; border-color: transparent; border-top-color: var(--cyan); border-right-color: var(--violet);
+  inset: -10px; animation: spin 1s linear infinite; }
+
+.orb-label { position: absolute; bottom: -40px; margin: 0; font-size: .9rem; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--muted); animation: fade-up .4s ease; }
+.mode-bot .orb-label { color: #c4b5fd; }
+.mode-user .orb-label { color: var(--green); }
+
+/* ---------- audio bars & end button ---------- */
+.bars { height: 40px; opacity: 0; transform: translateY(8px); transition: opacity .4s, transform .4s; }
+.bars.show { opacity: 1; transform: none; }
+.end { font: inherit; padding: 8px 22px; border-radius: 999px; cursor: pointer; color: #fff;
+  background: color-mix(in srgb, var(--danger) 25%, transparent); border: 1px solid var(--danger);
+  transition: background .2s, transform .15s; animation: fade-up .35s ease; }
+.end:hover { background: var(--danger); transform: translateY(-1px); }
+
+/* ---------- glass panels ---------- */
+.panel { width: 100%; background: var(--panel); border: 1px solid var(--border); border-radius: 18px;
+  padding: 16px; backdrop-filter: blur(14px); text-align: left; animation: fade-up .5s ease both; }
+.panel h2 { margin: 0 0 12px; font-size: 1rem; font-weight: 600; }
+
+.log { height: 300px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; scrollbar-width: thin; }
+.bubble { margin: 0; padding: 10px 14px; border-radius: 16px; max-width: 85%; line-height: 1.45;
+  animation: pop .35s cubic-bezier(.2, .9, .3, 1.3) both; }
+.bubble.user { align-self: flex-end; border-bottom-right-radius: 4px;
+  background: linear-gradient(135deg, #059669, #0891b2); }
+.bubble.bot { align-self: flex-start; border-bottom-left-radius: 4px;
+  background: linear-gradient(135deg, rgba(139,92,246,.35), rgba(59,130,246,.3)); border: 1px solid var(--border); }
+.typing { display: flex; gap: 5px; padding: 14px; }
+.typing i { width: 7px; height: 7px; border-radius: 50%; background: #c4b5fd; animation: bounce 1s infinite; }
+.typing i:nth-child(2) { animation-delay: .15s; }
+.typing i:nth-child(3) { animation-delay: .3s; }
+
+/* ---------- email confirm box (in chat) ---------- */
+.email-box { align-self: flex-start; width: min(100%, 340px); display: grid; gap: 8px; padding: 12px 14px;
+  border-radius: 16px; border-bottom-left-radius: 4px; border: 1px solid var(--border);
+  background: linear-gradient(135deg, rgba(139,92,246,.25), rgba(59,130,246,.2));
+  animation: pop .35s cubic-bezier(.2, .9, .3, 1.3) both; }
+.email-box label { font-size: .85rem; color: var(--muted); }
+.email-row { display: flex; gap: 6px; }
+.email-row input { flex: 1; min-width: 0; font: inherit; color: var(--text); padding: 8px 10px; border-radius: 10px;
+  background: rgba(0,0,0,.25); border: 1px solid var(--border); outline: 0; }
+.email-row input:focus { border-color: var(--violet); }
+.email-row button { flex: none; font: inherit; font-weight: 600; padding: 0 16px; border-radius: 10px; border: 0;
+  cursor: pointer; color: #fff; background: linear-gradient(135deg, var(--violet), var(--blue)); }
+.email-row button:disabled { opacity: .4; cursor: not-allowed; }
+.email-sent { display: grid; place-items: center; width: 36px; border-radius: 10px; color: #fff; background: var(--green); }
+.email-box .error { margin: 0; }
+
+/* ---------- text composer ---------- */
+.composer { width: 100%; display: flex; gap: 8px; padding: 6px; border-radius: 999px;
+  background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(14px);
+  transition: border-color .25s, box-shadow .25s; animation: fade-up .5s ease both; }
+.composer:focus-within { border-color: var(--violet); box-shadow: 0 0 0 4px rgba(139, 92, 246, .18); }
+.composer input { flex: 1; min-width: 0; font: inherit; color: var(--text); background: transparent;
+  border: 0; outline: 0; padding: 8px 12px; }
+.composer input::placeholder { color: var(--muted); }
+.composer button { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 0; cursor: pointer;
+  display: grid; place-items: center; color: #fff;
+  background: linear-gradient(135deg, var(--violet), var(--blue)); transition: transform .15s, opacity .2s; }
+.composer button:hover:not(:disabled) { transform: scale(1.08) rotate(-8deg); }
+.composer button:disabled { opacity: .35; cursor: not-allowed; }
+
+/* ---------- keyframes ---------- */
+@keyframes shimmer { to { background-position: 200% center; } }
+@keyframes drift { to { transform: translate(12vmax, 8vmax) scale(1.2); } }
+@keyframes breathe { 50% { transform: scale(1.04); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes wobble { 50% { transform: translate(15%, -10%) scale(1.2); border-radius: 60% 40% 45% 55%; } }
+@keyframes ripple { 0% { transform: scale(1); opacity: .6; } 100% { transform: scale(1.7); opacity: 0; } }
+@keyframes fade-up { from { opacity: 0; transform: translateY(10px); } }
+@keyframes pop { from { opacity: 0; transform: translateY(8px) scale(.92); } }
+@keyframes slide-in { from { opacity: 0; transform: translateX(-12px); } }
+@keyframes bounce { 0%, 60%, 100% { transform: none; opacity: .5; } 30% { transform: translateY(-5px); opacity: 1; } }
+@keyframes glow { 50% { box-shadow: 0 0 22px color-mix(in srgb, var(--green) 60%, transparent); } }
+
+@media (max-width: 420px) { .orb-wrap { --size: 150px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; }
+}

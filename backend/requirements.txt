@@ -1,0 +1,14 @@
+pipecat-ai[webrtc,google]==1.17.0
+fastapi>=0.115
+uvicorn[standard]>=0.30
+python-dotenv>=1.0
+httpx>=0.27  # Resend email API
+mcp>=1.9
+tzdata>=2024.1  # timezone database (Windows has none built in)
+# cryptography 51 bundles OpenSSL 4.1.1, which breaks aiortc's DTLS handshake
+# (WebRTC calls hang at "connecting", the browser shows "Unable to connect to transport").
+cryptography<51
+pyOpenSSL<26.5
+pymongo>=4.13  # MongoDB (async client)
+PyJWT>=2.8  # login tokens
+email-validator>=2.2  # validates sign-up emails
