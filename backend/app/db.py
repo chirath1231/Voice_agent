@@ -1,7 +1,8 @@
 """MongoDB storage: users and their voice agents.
 
 Collections
-  users   {_id, email (unique), name, password_hash, is_admin, created_at}
+  users   {_id, email (unique), name, password_hash, is_admin, created_at,
+           google, twilio (see integrations.py, telephony.py)}
   agents  {_id, owner_id, slug (unique, the share link), name, tagline,
            instructions, greeting, voice, language, calendar_enabled, active,
            created_at, updated_at}
@@ -30,6 +31,8 @@ async def init_db() -> bool:
         await client.admin.command("ping")
         await users.create_index([("email", ASCENDING)], unique=True)
         await agents.create_index([("slug", ASCENDING)], unique=True)
+        # One account per Twilio number (users without one are skipped).
+        await users.create_index([("twilio.phone_number", ASCENDING)], unique=True, sparse=True)
         await agents.create_index([("owner_id", ASCENDING), ("created_at", ASCENDING)])
     except Exception as e:  # noqa: BLE001 - keep serving; /api/health reports it
         logger.error(f"MongoDB is not reachable at {settings.mongodb_uri.split('@')[-1]}: {e}")

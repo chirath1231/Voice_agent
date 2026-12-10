@@ -5,6 +5,7 @@ Routes used by the React frontend:
   PATCH /api/offer           Trickle ICE candidates
   /api/auth/*, /api/agents/*, /api/public/agents/{slug}  accounts and agents (agents.py)
   DELETE /api/meetings/{id}  Cancel a meeting (Google Calendar event id)
+  /api/integrations/twilio*, /api/twilio/*  phone calls (telephony.py)
   POST  /api/meetings/{id}/send-link  Invite {"email": ...} (Google sends time + Meet link)
 """
 
@@ -28,6 +29,7 @@ from .agents import find_active_agent
 from .agents import router as agents_router
 from .integrations import calendar_for_owner
 from .integrations import router as integrations_router
+from . import telephony
 from .bot import run_bot
 from .config import settings
 from .gcal import CalendarError, calendar
@@ -44,6 +46,7 @@ async def lifespan(app: FastAPI):
         logger.warning("GEMINI_API_KEY is not set: voice calls will fail to connect.")
     await db.init_db()
     await calendar.start()
+    telephony.start_background_sync()
     yield
     await calendar.stop()
     await webrtc.close()
@@ -59,6 +62,7 @@ app.add_middleware(
 )
 app.include_router(agents_router)
 app.include_router(integrations_router)
+app.include_router(telephony.router)
 
 
 # ---------- voice (WebRTC) ----------
@@ -144,4 +148,6 @@ async def health():
         "database_connected": await db.db_ok(),
         "calendar_connected": calendar.connected,
         "email_configured": email_configured(),
+        "twilio_number": telephony.server_number() or None,
+        "public_url_ok": telephony.public_url_ok(),
     }

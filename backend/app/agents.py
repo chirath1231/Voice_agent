@@ -30,6 +30,7 @@ from . import db
 from .auth import current_user, hash_password, make_token, public_user, verify_password
 from .config import settings
 from .integrations import can_use_calendar
+from .telephony import assign_server_number
 from .prompts import (
     DEFAULT_INSTRUCTIONS,
     DEFAULT_NAME,
@@ -83,6 +84,8 @@ async def register(body: RegisterBody):
     except DuplicateKeyError:
         raise HTTPException(409, "An account with this email already exists") from None
     user["_id"] = result.inserted_id
+    if is_admin:
+        await assign_server_number()  # the .env Twilio number, if any
     return {"token": make_token(str(user["_id"])), "user": public_user(user)}
 
 

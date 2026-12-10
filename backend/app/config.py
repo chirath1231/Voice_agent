@@ -89,6 +89,16 @@ class Settings:
     # Default: FRONTEND_URL + /api/integrations/google/callback
     google_redirect_uri: str = field(default_factory=lambda: os.getenv("GOOGLE_REDIRECT_URI", ""))
 
+    # Phone calls via Twilio. These are the server's own number, given to the
+    # first admin account; every other user connects their own Twilio account
+    # and number on the Integrations page.
+    twilio_account_sid: str = field(default_factory=lambda: os.getenv("TWILIO_ACCOUNT_SID", "").strip())
+    twilio_auth_token: str = field(default_factory=lambda: os.getenv("TWILIO_AUTH_TOKEN", "").strip())
+    twilio_phone_number: str = field(default_factory=lambda: os.getenv("TWILIO_PHONE_NUMBER", "").strip())
+    # Public https URL of THIS backend that Twilio can reach (e.g. an ngrok URL
+    # forwarding to port 8000). Twilio calls PUBLIC_BASE_URL/api/twilio/voice.
+    public_base_url: str = field(default_factory=lambda: os.getenv("PUBLIC_BASE_URL", "").strip().rstrip("/"))
+
     @property
     def tz(self) -> ZoneInfo:
         return ZoneInfo(self.timezone)

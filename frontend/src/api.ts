@@ -127,6 +127,36 @@ export async function connectGoogle(): Promise<void> {
   window.location.href = url
 }
 
+// ---------- phone calls (Twilio) ----------
+
+export type TwilioStatus = {
+  connected: boolean
+  server_number: boolean
+  phone_number: string | null
+  account_sid: string | null
+  agent_id: string | null
+  webhook_error: string | null
+  public_url_ok: boolean
+  webhook_url: string | null
+  connected_at: string | null
+}
+
+export type TwilioNumber = { sid: string; phone_number: string; friendly_name: string; voice_url: string }
+
+export const twilioStatus = () => request<TwilioStatus>('/api/integrations/twilio')
+export const twilioNumbers = (account_sid: string, auth_token: string) =>
+  request<TwilioNumber[]>('/api/integrations/twilio/numbers', json('POST', { account_sid, auth_token }))
+export const twilioConnect = (data: {
+  account_sid: string
+  auth_token: string
+  phone_number: string
+  agent_id: string | null
+}) => request<TwilioStatus>('/api/integrations/twilio', json('POST', data))
+export const twilioPickAgent = (agent_id: string | null) =>
+  request<TwilioStatus>('/api/integrations/twilio', json('PATCH', { agent_id }))
+export const twilioSync = () => request<TwilioStatus>('/api/integrations/twilio/sync', json('POST'))
+export const twilioDisconnect = () => request<void>('/api/integrations/twilio', json('DELETE'))
+
 // ---------- public call page ----------
 
 export type PublicAgent = { name: string; tagline: string; calendar_enabled: boolean }

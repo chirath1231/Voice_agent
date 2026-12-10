@@ -17,6 +17,7 @@ from pipecat.services.llm_service import FunctionCallParams
 
 from .config import settings
 from .gcal import CalendarBase, CalendarError, SlotTakenError
+from .mailer import valid_email
 
 # Id of the voice agent (MongoDB) running this call. bot.run_bot sets it, and the
 # tasks Pipecat starts inside the call inherit it, so every tool call is scoped
@@ -245,6 +246,31 @@ async def ask_for_email(params: FunctionCallParams, meeting_id: str, heard_email
     )
 
 
+async def send_meeting_invite(params: FunctionCallParams, meeting_id: str, email: str):
+    """Email the caller the meeting invite (time and Google Meet link). Phone calls only: call it after book_meeting succeeds and the caller has confirmed the spelled-out address.
+
+    Args:
+        meeting_id: The meeting_id returned by book_meeting.
+        email: The confirmed email address, written normally (e.g. "nimal.perera@gmail.com").
+    """
+    address = email.strip().replace(" ", "").lower()
+    if not valid_email(address):
+        await params.result_callback({"error": f"'{address}' is not a valid email address. Ask them to spell it again."})
+        return
+    try:
+        meeting = await calendar.get(meeting_id, current_agent_id.get())
+        if meeting:
+            meeting = await calendar.invite(meeting_id, address)
+    except CalendarError as e:
+        await params.result_callback(_calendar_down(e))
+        return
+    if not meeting:
+        await params.result_callback({"error": f"No booked meeting with id {meeting_id}."})
+        return
+    logger.info(f"Phone call: invite for {meeting_id} sent to {address}")
+    await params.result_callback({"sent": True, "email": address})
+
+
 async def list_meetings(params: FunctionCallParams):
     """List upcoming meetings that were booked through this assistant."""
     try:
@@ -295,3 +321,6 @@ TOOLS = [
     list_meetings,
     cancel_meeting,
 ]
+
+# Phone callers can't see the chat's email box: they confirm the address aloud.
+PHONE_TOOLS = [send_meeting_invite if f is ask_for_email else f for f in TOOLS]
