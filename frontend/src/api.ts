@@ -157,6 +157,31 @@ export const twilioPickAgent = (agent_id: string | null) =>
 export const twilioSync = () => request<TwilioStatus>('/api/integrations/twilio/sync', json('POST'))
 export const twilioDisconnect = () => request<void>('/api/integrations/twilio', json('DELETE'))
 
+// ---------- WhatsApp (through the Twilio account) ----------
+
+export type WhatsAppStatus = {
+  twilio_connected: boolean
+  twilio_number: string | null
+  enabled: boolean
+  number: string | null
+  agent_id: string | null
+  webhook_error: string | null
+  public_url_ok: boolean
+  webhook_url: string | null
+  calls_app_name: string | null
+  calls_app_sid: string | null
+  calls_error: string | null
+  connected_at: string | null
+}
+
+export const whatsappStatus = () => request<WhatsAppStatus>('/api/integrations/whatsapp')
+export const whatsappEnable = (data: { agent_id: string | null }) =>
+  request<WhatsAppStatus>('/api/integrations/whatsapp', json('POST', data))
+export const whatsappPickAgent = (agent_id: string | null) =>
+  request<WhatsAppStatus>('/api/integrations/whatsapp', json('PATCH', { agent_id }))
+export const whatsappSync = () => request<WhatsAppStatus>('/api/integrations/whatsapp/sync', json('POST'))
+export const whatsappDisable = () => request<void>('/api/integrations/whatsapp', json('DELETE'))
+
 // ---------- public call page ----------
 
 export type PublicAgent = { name: string; tagline: string; calendar_enabled: boolean }

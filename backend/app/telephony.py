@@ -19,7 +19,8 @@ user document:
   POST   /api/integrations/twilio/sync      point the number at this server again
   DELETE /api/integrations/twilio           disconnect
 
-  POST   /api/twilio/voice                  Twilio's incoming-call webhook (public, signed)
+  POST   /api/twilio/voice                  Twilio's incoming-call webhook (public, signed). WhatsApp
+                                            calls arrive here too (To/From "whatsapp:+..."), see whatsapp.py
   WS     /api/twilio/media                  Twilio Media Stream (the call audio)
 """
 
@@ -321,6 +322,10 @@ async def twilio_connect(body: ConnectBody, user: dict = Depends(current_user)):
     except DuplicateKeyError:
         raise HTTPException(409, "That number is already connected to another account") from None
     logger.info(f"User {user['email']} connected Twilio number {number}")
+    if user.get("whatsapp"):
+        from .whatsapp import _sync_user as sync_whatsapp  # whatsapp imports this module
+
+        await sync_whatsapp({**user, "twilio": twilio, "whatsapp": dict(user["whatsapp"])})
     return _status({**user, "twilio": twilio})
 
 
@@ -353,7 +358,8 @@ async def twilio_sync(user: dict = Depends(current_user)):
 async def twilio_disconnect(user: dict = Depends(current_user)):
     # The number keeps pointing at this server, but the webhook no longer finds
     # an owner and tells callers the number isn't in service.
-    await db.users.update_one({"_id": user["_id"]}, {"$unset": {"twilio": ""}})
+    # WhatsApp sends with these Twilio credentials, so it goes too.
+    await db.users.update_one({"_id": user["_id"]}, {"$unset": {"twilio": "", "whatsapp": ""}})
 
 
 # ---------- Twilio's webhook and media stream ----------
@@ -391,7 +397,8 @@ async def twilio_voice(request: Request):
     if not agent:
         return _say_and_hang_up("Sorry, no assistant is available on this number right now.")
 
-    logger.info(f"Incoming call {params.get('CallSid')} from {params.get('From')} to {to} -> agent '{agent['name']}'")
+    channel = "WhatsApp call" if params.get("From", "").startswith("whatsapp:") else "Incoming call"
+    logger.info(f"{channel} {params.get('CallSid')} from {params.get('From')} to {to} -> agent '{agent['name']}'")
     stream_token = sign_state(str(agent["_id"]), "twilio-call")
     caller = normalize_number(params.get("From", ""))
     return _twiml(

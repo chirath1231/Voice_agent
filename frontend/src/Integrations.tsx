@@ -8,6 +8,7 @@ import {
   type Meeting,
 } from './api'
 import TwilioCard from './TwilioCard'
+import WhatsAppCard from './WhatsAppCard'
 
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e))
 
@@ -82,7 +83,7 @@ export default function Integrations({ onChanged }: { onChanged: () => void }) {
     <section className="page">
       <div>
         <h2>Integrations</h2>
-        <p className="muted">Connect your calendar so your agents can book meetings, and a phone number so clients can call them.</p>
+        <p className="muted">Connect your calendar so your agents can book meetings, and a phone number so clients can call or WhatsApp them.</p>
       </div>
 
       {notice && <p className={`notice ${notice.ok ? 'ok' : 'bad'}`}>{notice.text}</p>}
@@ -166,6 +167,7 @@ export default function Integrations({ onChanged }: { onChanged: () => void }) {
       </article>
 
       <TwilioCard />
+      <WhatsAppCard />
     </section>
   )
 }

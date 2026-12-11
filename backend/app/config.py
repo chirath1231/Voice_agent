@@ -18,6 +18,8 @@ class Settings:
     gemini_api_key: str = field(default_factory=lambda: os.getenv("GEMINI_API_KEY", ""))
     # Gemini Live model, e.g. gemini-3.8-live. Empty = Pipecat's default.
     live_model: str = field(default_factory=lambda: os.getenv("GEMINI_LIVE_MODEL", ""))
+    # Text model for WhatsApp chats (whatsapp.py).
+    chat_model: str = field(default_factory=lambda: os.getenv("GEMINI_CHAT_MODEL", "gemini-3.8-flash"))
     # Prebuilt Gemini voice (Aoede, Kore, Puck, Charon, ...).
     voice: str = field(default_factory=lambda: os.getenv("GEMINI_VOICE", "Aoede"))
     # Speech language code, e.g. en-US. Empty = let Gemini follow the caller's
